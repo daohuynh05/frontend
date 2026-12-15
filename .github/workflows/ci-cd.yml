@@ -1,0 +1,74 @@
+name: Frontend CI & Vercel Deploy
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Build & Verify Vite App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build check
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8017/v1' }}
+          VITE_API_ROOT: ${{ vars.VITE_API_ROOT || 'http://localhost:8017' }}
+
+  deploy-vercel:
+    name: Deploy Production to Vercel
+    needs: ci
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Skip if Vercel secrets are not configured
+        id: check
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Vercel secrets not set yet — skipping CLI deploy (Vercel Git Integration still works)."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install pinned Vercel CLI
+        if: steps.check.outputs.ready == 'true'
+        run: npm install -g vercel@41
+
+      - name: Pull Vercel production environment
+        if: steps.check.outputs.ready == 'true'
+        run: vercel pull --yes --environment=production
+
+      - name: Build project artifacts
+        if: steps.check.outputs.ready == 'true'
+        run: vercel build --prod
+
+      - name: Deploy prebuilt output to Vercel
+        if: steps.check.outputs.ready == 'true'
+        run: vercel deploy --prebuilt --prod
