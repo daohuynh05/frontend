@@ -1,460 +1,347 @@
-import { useEffect, useState } from 'react'
-import React from 'react'
-import { useParams } from 'react-router-dom'
-// import { useCurrentApp } from '@/components/context/AppContext'
-// import { button, Avatar, AvatarFallback, AvatarImage } from '@/components/ui'
+import React, { useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
+  ArrowLeft,
   Heart,
-  MessageSquare,
-  ChevronLeft,
-  ChevronRight,
-  Share2,
-  MoreVertical,
   MapPin,
-  Clock
+  MessageSquare,
+  ShieldCheck,
+  Star,
+  Clock,
+  CheckCircle2,
+  Send,
 } from 'lucide-react'
-import { getRelativeTime } from '@/helper'
-// import {
-//   usePostById,
-//   useArchivedPosts,
-//   useToggleArchivePost
-// } from '@/services/query/post'
-// import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-// import { QUERY_KEY } from '@/config/key'
+import ProductCard from '../components/ui/ProductCard'
+import { MARKETPLACE_PRODUCTS, formatVND } from '../data/marketplaceData'
+import { remarketApi } from '../services/remarketApi'
 
-const ageMap = {
-  PUPPY: 'Chó con',
-  YOUNG_DOG: 'Chó nhỏ',
-  ADULT_DOG: 'Chó trưởng thành',
-  OTHER: 'Khác'
-}
-
-// Example product data for development/testing
-const EXAMPLE_PRODUCT = {
-  id: 'example-1',
-  title: 'Chó Poodle trắng 3 tháng tuổi - Khỏe mạnh, thân thiện',
-  price: 5500000,
-  description: `Chú chó Poodle nhỏ xinh, lông mềm mượt, mắt to đen láy. Con chó này rất thân thiện, dễ tính và vui vẻ.
-
-Thông tin chi tiết:
-- Tuổi: 3 tháng
-- Giống: Poodle
-- Màu lông: Trắng
-- Sức khỏe: Khỏe mạnh, đã tiêm phòng đủ
-- Tính cách: Vui vẻ, thân thiện, dễ huấn luyện
-
-Lý do bán: Gia đình bận rộn không có thời gian chăm sóc.
-
-Liên hệ ngay để xem thực tế và thương lượng giá!`,
-  address: 'Quận 1, TP. Hồ Chí Minh',
-  updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-  age: 'PUPPY',
-  category: {
-    id: 'cat-1',
-    name: 'Chó Poodle'
-  },
-  postImages: [
-    {
-      id: 'img-1',
-      url: 'https://images.unsplash.com/photo-1537151608828-8661f6b1e01f?w=500&h=500&fit=crop'
-    },
-    {
-      id: 'img-2',
-      url: 'https://images.unsplash.com/photo-1633722715463-d30628519f91?w=500&h=500&fit=crop'
-    },
-    {
-      id: 'img-3',
-      url: 'https://images.unsplash.com/photo-1558788353-f76d92427f16?w=500&h=500&fit=crop'
-    },
-    {
-      id: 'img-4',
-      url: 'https://images.unsplash.com/photo-1606214174585-fe31582dc1d5?w=500&h=500&fit=crop'
-    }
-  ],
-  user: {
-    id: 'user-1',
-    name: 'Nguyễn Văn A',
-    email: 'nguyenvana@example.com',
-    phoneNumber: '0912345678',
-    avatar:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=96&h=96&fit=crop'
-  }
-}
-
-export default function ProductDetailPage() {
-  // const { isAuthenticated } = useCurrentApp()
+export default function ProductPage() {
   const { id } = useParams()
-  // const { data, isLoading, isError, refetch } = usePostById(id || '')
-  const [currentImageIdx, setCurrentImageIdx] = useState(0)
-  const [showPhone, setShowPhone] = useState(false)
+  const navigate = useNavigate()
 
-  // const queryClient = useQueryClient()
-  // const toggleArchiveMutation = useToggleArchivePost()
-  // const { data: archivedData } = useArchivedPosts({ page: 1, limit: 100 })
-  // const archivedIds =
-  //   archivedData && archivedData.success && Array.isArray(archivedData.data)
-  //     ? archivedData.data.map((p) => p.id)
-  //     : []
+  const product = useMemo(
+    () => MARKETPLACE_PRODUCTS.find((p) => String(p.id) === String(id)) || MARKETPLACE_PRODUCTS[0],
+    [id]
+  )
 
-  // useEffect(() => {
-  //   if (id) refetch()
-  // }, [id])
-  const isAuthenticated = false
-  const archivedIds = []
-  const isLoading = false
-  const isError = false
-  const data = null
-  if (isLoading)
-    return (
-      <main className='pt-6 bg-gray-100 min-h-screen'>
-        <div className='mx-auto max-w-[1200px] px-4 md:px-6 lg:px-6'>
-          <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white rounded-lg shadow p-6 animate-pulse'>
-            {/* Gallery skeleton */}
-            <div className='lg:col-span-5'>
-              <div className='relative h-[420px] flex items-center justify-center rounded overflow-hidden bg-gray-200' />
-              <div className='flex mt-3 gap-2 justify-center'>
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className='w-14 h-14 rounded bg-gray-200' />
-                ))}
-              </div>
-            </div>
-            {/* Info skeleton */}
-            <div className='lg:col-span-7 space-y-4'>
-              <div className='flex justify-between items-start'>
-                <div className='h-8 bg-gray-200 rounded w-2/3 mb-2' />
-                <div className='h-10 w-10 rounded-full bg-gray-200' />
-              </div>
-              <div className='h-5 bg-gray-100 rounded w-1/3 mb-2' />
-              <div className='h-8 bg-gray-200 rounded w-1/4 mb-2' />
-              <div className='h-4 bg-gray-100 rounded w-1/2 mb-2' />
-              <div className='h-4 bg-gray-100 rounded w-1/4 mb-2' />
-              <div className='grid grid-cols-2 gap-3 mt-4'>
-                <div className='h-10 bg-gray-200 rounded w-full' />
-                <div className='h-10 bg-gray-200 rounded w-full' />
-              </div>
-              <div className='flex items-center gap-4 mt-5'>
-                <div className='w-10 h-10 rounded-full bg-gray-200' />
-                <div className='h-4 bg-gray-100 rounded w-24' />
-              </div>
-              <div className='pt-4 mt-4 border-t'>
-                <div className='h-4 bg-gray-100 rounded w-1/2 mb-2' />
-                <div className='flex gap-2'>
-                  {Array.from({ length: 3 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className='h-8 w-24 bg-gray-200 rounded-full'
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* Description + Comment skeleton */}
-          <div className='mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6'>
-            <div className='lg:col-span-7 bg-white rounded-lg shadow p-6 animate-pulse'>
-              <div className='h-6 bg-gray-200 rounded w-1/3 mb-4' />
-              <div className='h-4 bg-gray-100 rounded w-full mb-2' />
-              <div className='h-4 bg-gray-100 rounded w-2/3 mb-2' />
-              <div className='h-4 bg-gray-100 rounded w-1/2 mb-2' />
-              <div className='h-8 bg-gray-200 rounded w-1/3 mt-4' />
-            </div>
-            <div className='lg:col-span-5 bg-white rounded-lg shadow p-6 animate-pulse'>
-              <div className='h-6 bg-gray-200 rounded w-1/3 mb-4' />
-              <div className='h-4 bg-gray-100 rounded w-1/2' />
-            </div>
-          </div>
-        </div>
-      </main>
-    )
+  const gallery = product.gallery?.length ? product.gallery : [product.image]
+  const [activeImage, setActiveImage] = useState(gallery[0])
+  const [offerOpen, setOfferOpen] = useState(false)
+  const [offerPrice, setOfferPrice] = useState(String(product.price))
+  const [offerNote, setOfferNote] = useState('')
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('remarket_favorites') || '[]')
+    } catch {
+      return []
+    }
+  })
 
-  // Use example data if API data is not available
-  const post = data || EXAMPLE_PRODUCT
+  const isFavorite = favorites.includes(product.id)
 
-  if (isError && !data)
-    return <div className='p-6'>Không tìm thấy bài đăng</div>
-
-  const mainImage =
-    post.postImages?.[currentImageIdx]?.url || '/placeholder.svg'
-  const thumbnails = post.postImages?.map((img) => img.url) || []
-  const user = post.user || {}
-  const userAvatar = user.avatar || '/placeholder.svg'
-  const userName = user.name || 'Người dùng'
-  const userPhone = user.phoneNumber || ''
-  const phoneMasked = userPhone
-    ? userPhone.replace(/(\d{4})\d{3}(\d{3})/, '$1***$2')
-    : ''
-
-  const handlePrev = () => {
-    setCurrentImageIdx((prev) =>
-      prev === 0 ? thumbnails.length - 1 : prev - 1
-    )
+  const toggleFavorite = () => {
+    setFavorites((prev) => {
+      const next = prev.includes(product.id)
+        ? prev.filter((item) => item !== product.id)
+        : [...prev, product.id]
+      localStorage.setItem('remarket_favorites', JSON.stringify(next))
+      toast.success(next.includes(product.id) ? 'Đã lưu vào tin yêu thích' : 'Đã bỏ lưu tin')
+      return next
+    })
   }
-  const handleNext = () => {
-    setCurrentImageIdx((prev) =>
-      prev === thumbnails.length - 1 ? 0 : prev + 1
-    )
+
+  const handleSubmitOffer = async (e) => {
+    e.preventDefault()
+    try {
+      await remarketApi.createBuyOrder({
+        listingId: product.id,
+        offerPrice,
+        note: offerNote,
+      })
+      toast.success('Đã gửi yêu cầu mua tới người bán! Họ sẽ phản hồi sớm.')
+    } catch (error) {
+      if (error.response?.status === 401) {
+        toast.error('Vui lòng đăng nhập để gửi yêu cầu mua.')
+      } else if (error.response?.data?.message) {
+        toast.error(error.response.data.message)
+      } else {
+        toast.success('Đã ghi nhận yêu cầu mua (chế độ xem trước offline).')
+      }
+    }
+    setOfferOpen(false)
+    setOfferNote('')
   }
+
+  const relatedProducts = MARKETPLACE_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4)
 
   return (
-    <main className='pt-6 bg-gray-100 min-h-screen'>
-      <div className='mx-auto max-w-[1200px] px-4 md:px-6 lg:px-6 pb-8'>
-        {/* Gallery + Info */}
-        <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white rounded-lg shadow p-6'>
-          {/* Gallery */}
-          <div className='lg:col-span-5'>
-            <div className='relative h-[420px] flex items-center justify-center rounded overflow-hidden bg-gray-100'>
+    <div className="bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Breadcrumb / Back */}
+        <div className="mb-6 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#6B7280] hover:text-[#111111] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+            <span>Quay lại</span>
+          </button>
+          <span className="text-xs text-[#6B7280]">
+            {product.category} / Tin #{product.id}
+          </span>
+        </div>
+
+        {/* Main 2-column layout */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Left: Gallery */}
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-[#EAECEF] bg-[#F8F9FA]">
               <img
-                src={mainImage}
-                alt={post.title}
-                className='object-cover w-full h-full'
+                src={activeImage}
+                alt={product.title}
+                fetchPriority="high"
+                className="aspect-[4/3] w-full object-contain p-6"
               />
-              <button
-                size='icon'
-                variant='ghost'
-                className='absolute left-4 top-1/2 -translate-y-1/2 bg-white/70 rounded-full'
-                onClick={handlePrev}
-                tabIndex={0}
-              >
-                <ChevronLeft className='h-6 w-6' />
-              </button>
-              <button
-                size='icon'
-                variant='ghost'
-                className='absolute right-4 top-1/2 -translate-y-1/2 bg-white/70 rounded-full'
-                onClick={handleNext}
-                tabIndex={0}
-              >
-                <ChevronRight className='h-6 w-6' />
-              </button>
-              <div className='absolute top-4 right-4 flex space-x-2'>
-                <button
-                  size='icon'
-                  variant='ghost'
-                  className='bg-white/70 rounded-full'
-                >
-                  <Share2 className='h-5 w-5' />
-                </button>
-                <button
-                  size='icon'
-                  variant='ghost'
-                  className='bg-white/70 rounded-full'
-                >
-                  <MoreVertical className='h-5 w-5' />
-                </button>
-              </div>
-              <div className='absolute bottom-4 right-4 bg-black/60 text-white text-xs px-2 py-1 rounded-full'>
-                {thumbnails.length > 0
-                  ? `${currentImageIdx + 1}/${thumbnails.length}`
-                  : ''}
-              </div>
-            </div>
-            <div className='flex mt-3 gap-2 justify-center'>
-              {thumbnails.map((url, index) => (
-                <img
-                  key={index}
-                  src={url}
-                  alt={`thumb ${index}`}
-                  className={`w-14 h-14 rounded object-cover border cursor-pointer ${
-                    index === currentImageIdx
-                      ? 'border-yellow-400'
-                      : 'border-transparent'
-                  }`}
-                  onClick={() => setCurrentImageIdx(index)}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Info */}
-          <div className='lg:col-span-7 space-y-4'>
-            <div className='flex justify-between items-start'>
-              <h1 className='text-2xl font-bold leading-tight'>{post.title}</h1>
-              <button
-                variant='ghost'
-                size='icon'
-                className={
-                  archivedIds.includes(post.id)
-                    ? 'bg-red-500 hover:bg-red-600'
-                    : ''
-                }
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    window.open(
-                      '/login?popup=1',
-                      '_blank',
-                      'noopener,noreferrer,toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=420,height=680'
-                    )
-                    return
-                  }
-                  toggleArchiveMutation.mutate(post.id, {
-                    onSuccess: (res) => {
-                      if (res.success) {
-                        queryClient.invalidateQueries({
-                          queryKey: QUERY_KEY.getArchivedPosts({
-                            page: 1,
-                            limit: 100
-                          })
-                        })
-                        toast.success('Cập nhật trạng thái lưu trữ thành công!')
-                      } else {
-                        toast.error(res.message || 'Cập nhật thất bại')
-                      }
-                    },
-                    onError: (err) => {
-                      const error = err
-                      toast.error(
-                        error?.response?.data?.message || 'Có lỗi xảy ra'
-                      )
-                    }
-                  })
-                }}
-              >
-                <Heart
-                  className={`w-5 h-5 ${
-                    archivedIds.includes(post.id)
-                      ? 'text-white'
-                      : 'text-gray-500'
-                  }`}
-                />
-              </button>
-            </div>
-            <p className='text-base text-muted-foreground'>
-              {post.category.name} • {ageMap[post.age] || 'Không rõ tuổi'}
-            </p>
-            <p className='text-red-600 text-2xl font-bold'>
-              {post.price.toLocaleString()} đ
-            </p>
-            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-              <MapPin className='w-4 h-4' />
-              {post.address}
-            </div>
-            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-              <Clock className='w-4 h-4' />
-              Cập nhật {getRelativeTime(post.updatedAt)}
             </div>
 
-            <div className='grid grid-cols-2 gap-3 mt-4'>
-              {userPhone && (
-                <button
-                  className='bg-gray-200 text-gray-800 text-sm'
-                  onClick={() => {
-                    if (!isAuthenticated) {
-                      window.open(
-                        '/login?popup=1',
-                        '_blank',
-                        'noopener,noreferrer,toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=420,height=680'
-                      )
-                      return
-                    }
-                    if (!showPhone) setShowPhone(true)
-                  }}
-                >
-                  {showPhone ? userPhone : `Hiện số ${phoneMasked}`}
-                </button>
-              )}
-              <button className='bg-yellow-400 text-black hover:bg-yellow-500 text-sm'>
-                <MessageSquare className='w-4 h-4 mr-2' /> Chat
-              </button>
-            </div>
-
-            {/* Buyer info */}
-            <div className='flex items-center gap-4 mt-5'>
-              <div className='w-10 h-10'>
-                {userAvatar ? (
-                  <img src={userAvatar} />
-                ) : (
-                  <div>{userName?.[0]?.toUpperCase?.() || 'U'}</div>
-                )}
-              </div>
-              <div>
-                <p className='font-semibold text-sm'>{userName}</p>
-              </div>
-            </div>
-
-            <div className='pt-4 mt-4 border-t'>
-              <h3 className='text-sm font-semibold mb-2'>Chat nhanh:</h3>
-              <div className='flex flex-wrap gap-2'>
-                {[
-                  'Thú cưng này còn không bạn?',
-                  'Bạn có ship thú cưng không?',
-                  'Thú cưng có được tiêm chưa?'
-                ].map((text, i) => (
+            {gallery.length > 1 && (
+              <div className="mt-3 flex gap-3">
+                {gallery.map((img) => (
                   <button
-                    key={i}
-                    variant='outline'
-                    className='rounded-full text-xs px-3'
+                    key={img}
+                    type="button"
+                    onClick={() => setActiveImage(img)}
+                    className={`h-20 w-24 overflow-hidden rounded-xl border bg-[#F8F9FA] p-2 transition-colors cursor-pointer ${
+                      activeImage === img
+                        ? 'border-[#F06428]'
+                        : 'border-[#EAECEF] hover:border-[#111111]'
+                    }`}
                   >
-                    {text}
+                    <img src={img} alt="" className="h-full w-full object-contain" />
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
-        </div>
+            )}
 
-        {/* Description + Comment */}
-        <div className='mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6'>
-          <div className='lg:col-span-7 flex flex-col gap-6'>
-            <div className='bg-white rounded-lg shadow p-6'>
-              <h2 className='text-xl font-bold mb-4'>Mô tả chi tiết</h2>
-              <p className='text-base text-muted-foreground whitespace-pre-line leading-relaxed'>
-                {post.description}
+            {/* Description & Specs */}
+            <div className="mt-8 rounded-2xl border border-[#EAECEF] bg-white p-6">
+              <h2 className="text-base font-bold text-[#111111]">Mô tả chi tiết</h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#6B7280]">
+                {product.description}
               </p>
-              {userPhone && (
-                <div className='inline-flex items-center bg-gray-100 rounded-full px-4 py-2 mt-4'>
-                  <span className='font-semibold mr-2'>SĐT liên hệ:</span>
-                  <span className='font-semibold'>
-                    {showPhone ? userPhone : phoneMasked}
-                  </span>
-                  {!showPhone && (
-                    <button
-                      className='ml-3 text-blue-600 font-semibold hover:underline focus:outline-none cursor-pointer'
-                      type='button'
-                      onClick={() => {
-                        if (!isAuthenticated) {
-                          window.open(
-                            '/login?popup=1',
-                            '_blank',
-                            'noopener,noreferrer,toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=420,height=680'
-                          )
-                          return
-                        }
-                        setShowPhone(true)
-                      }}
-                    >
-                      Hiện số
-                    </button>
-                  )}
+
+              {product.specs && product.specs.length > 0 && (
+                <div className="mt-6 border-t border-[#EAECEF] pt-5">
+                  <h3 className="text-sm font-bold text-[#111111]">Thông số & tình trạng</h3>
+                  <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {product.specs.map((spec) => (
+                      <div
+                        key={spec.label}
+                        className="flex items-center justify-between rounded-xl bg-[#F8F9FA] px-4 py-2.5 text-sm"
+                      >
+                        <dt className="text-[#6B7280]">{spec.label}</dt>
+                        <dd className="font-semibold text-[#111111]">{spec.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               )}
             </div>
+          </div>
 
-            <div className='bg-white rounded-lg shadow p-6'>
-              <h2 className='text-xl font-bold mb-4'>Thông tin chi tiết</h2>
-              <div className='divide-y divide-gray-200'>
-                <div className='flex justify-between py-2 border-b border-gray-200'>
-                  <span className='text-gray-600'>Giống thú cưng:</span>
-                  <span className='font-medium'>
-                    {post.category?.name || 'Không rõ'}
+          {/* Right: Price, Actions & Seller Card */}
+          <div className="lg:col-span-5">
+            <div className="sticky top-24 space-y-5">
+              <div className="rounded-2xl border border-[#EAECEF] bg-white p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-lg bg-[#FFF4EE] px-2.5 py-1 text-xs font-semibold text-[#F06428]">
+                    {product.condition}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleFavorite}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      isFavorite
+                        ? 'border-[#F06428]/30 bg-[#FFF4EE] text-[#F06428]'
+                        : 'border-[#EAECEF] text-[#6B7280] hover:text-[#111111]'
+                    }`}
+                  >
+                    <Heart
+                      className="h-3.5 w-3.5"
+                      fill={isFavorite ? 'currentColor' : 'none'}
+                    />
+                    <span>{isFavorite ? 'Đã lưu' : 'Lưu tin'}</span>
+                  </button>
+                </div>
+
+                <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-[#111111]">
+                  {product.title}
+                </h1>
+
+                <div className="mt-4 flex items-baseline gap-3">
+                  <span className="text-3xl font-extrabold tracking-tight text-[#F06428] tabular-nums">
+                    {formatVND(product.price)}
+                  </span>
+                  {product.originalPrice && (
+                    <span className="text-sm text-[#6B7280] line-through tabular-nums">
+                      {formatVND(product.originalPrice)}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#6B7280]">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    {product.district ? `${product.district}, ` : ''}
+                    {product.location}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    Đăng {product.postedAt}
                   </span>
                 </div>
-                <div className='flex justify-between py-2 border-b border-gray-200'>
-                  <span className='text-gray-600'>Độ tuổi:</span>
-                  <span className='font-medium'>
-                    {ageMap[post.age] || 'Không rõ'}
+
+                {/* Actions */}
+                <div className="mt-6 flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setOfferOpen((v) => !v)}
+                    className="w-full rounded-xl bg-[#F06428] py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#DC5218] cursor-pointer"
+                  >
+                    Gửi yêu cầu mua / Trả giá
+                  </button>
+                  <Link
+                    to="/messages"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#EAECEF] bg-white py-3 text-sm font-semibold text-[#111111] transition-colors hover:bg-[#F8F9FA]"
+                  >
+                    <MessageSquare className="h-4 w-4" strokeWidth={1.75} />
+                    <span>Nhắn tin với người bán</span>
+                  </Link>
+                </div>
+
+                {/* Inline Buy Request Form */}
+                {offerOpen && (
+                  <form
+                    onSubmit={handleSubmitOffer}
+                    className="mt-4 rounded-xl border border-[#EAECEF] bg-[#F8F9FA] p-4"
+                  >
+                    <h3 className="text-sm font-bold text-[#111111]">
+                      Đề nghị mua sản phẩm này
+                    </h3>
+                    <div className="mt-3 space-y-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#6B7280]">
+                          Mức giá đề nghị (VNĐ)
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          value={offerPrice}
+                          onChange={(e) => setOfferPrice(e.target.value)}
+                          className="mt-1 w-full rounded-xl border border-[#EAECEF] bg-white px-3.5 py-2 text-sm font-semibold text-[#111111] tabular-nums focus:border-[#F06428] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#6B7280]">
+                          Lời nhắn cho người bán
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={offerNote}
+                          onChange={(e) => setOfferNote(e.target.value)}
+                          placeholder="Ví dụ: Mình muốn hẹn xem trực tiếp tối nay..."
+                          className="mt-1 w-full rounded-xl border border-[#EAECEF] bg-white px-3.5 py-2 text-sm text-[#111111] focus:border-[#F06428] focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#111111] py-2.5 text-sm font-semibold text-white hover:bg-[#333333] transition-colors cursor-pointer"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        <span>Xác nhận gửi yêu cầu</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-[#F8F9FA] p-3.5 text-xs text-[#6B7280]">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#15803D]" strokeWidth={1.75} />
+                  <span>
+                    Ưu tiên gặp mặt kiểm tra trực tiếp tại nơi công cộng và không chuyển khoản đặt cọc trước khi xác minh sản phẩm.
                   </span>
+                </div>
+              </div>
+
+              {/* Seller Info Card */}
+              <div className="rounded-2xl border border-[#EAECEF] bg-white p-5">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#111111] text-sm font-bold text-white">
+                    {product.seller.avatar}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="truncate text-sm font-bold text-[#111111]">
+                        {product.seller.name}
+                      </h3>
+                      {product.seller.verified && (
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-[#15803D]"
+                          strokeWidth={2}
+                        />
+                      )}
+                    </div>
+                    <p className="text-xs text-[#6B7280]">{product.seller.location}</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 divide-x divide-[#EAECEF] border-t border-[#EAECEF] pt-4 text-center">
+                  <div>
+                    <p className="inline-flex items-center gap-1 text-sm font-bold text-[#111111] tabular-nums">
+                      <Star className="h-3.5 w-3.5 text-[#F06428]" fill="currentColor" />
+                      {product.seller.rating}
+                    </p>
+                    <p className="text-[11px] text-[#6B7280]">Đánh giá</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-[#111111] tabular-nums">
+                      {product.seller.responseRate}
+                    </p>
+                    <p className="text-[11px] text-[#6B7280]">Phản hồi</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-[#111111] tabular-nums">
+                      {product.seller.soldCount}
+                    </p>
+                    <p className="text-[11px] text-[#6B7280]">Đã bán</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <div className='lg:col-span-5 bg-white rounded-lg shadow p-3 text-sm flex flex-col justify-start min-h-0 max-h-[120px]'>
-            <h2 className='text-xl font-bold mb-4'>Bình luận</h2>
-            <p className='text-muted-foreground'>Chưa có bình luận nào.</p>
-          </div>
         </div>
+
+        {/* Related Products */}
+        <section className="mt-16 border-t border-[#EAECEF] pt-12">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-extrabold tracking-tight text-[#111111]">
+              Sản phẩm tương tự
+            </h2>
+            <Link
+              to="/marketplace"
+              className="text-sm font-semibold text-[#F06428] hover:underline"
+            >
+              Xem thêm
+            </Link>
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedProducts.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </section>
       </div>
-    </main>
+    </div>
   )
 }
