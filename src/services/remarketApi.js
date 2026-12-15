@@ -258,4 +258,37 @@ export const remarketApi = {
     const res = await apiClient.put('/seller/profile', profile)
     return res.data
   },
+
+  // Real-time Chat APIs
+  async getConversations() {
+    const res = await apiClient.get('/messages/conversations')
+    return Array.isArray(res.data) ? res.data : []
+  },
+
+  async findOrCreateConversation({ receiverId, listingId }) {
+    const res = await apiClient.post('/messages/find-or-create', {
+      receiverId,
+      listingId,
+    })
+    return res.data
+  },
+
+  async getMessages(otherUserId) {
+    const res = await apiClient.get(`/messages/${otherUserId}`)
+    return Array.isArray(res.data) ? res.data : []
+  },
+
+  async sendMessage({ receiverId, message, listingId }) {
+    const res = await apiClient.post('/messages', {
+      receiverId,
+      message,
+      listingId,
+    })
+    return res.data
+  },
+
+  async markConversationRead(otherUserId) {
+    const res = await apiClient.patch(`/messages/read/${otherUserId}`)
+    return res.data
+  },
 }

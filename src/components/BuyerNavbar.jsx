@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import BrandLogo from './ui/BrandLogo'
 import { remarketApi } from '../services/remarketApi'
+import { disconnectSocket } from '../services/socketClient'
 import { LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -24,6 +25,7 @@ export default function BuyerNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const handleLogout = async () => {
+    disconnectSocket()
     await remarketApi.logout()
     setCurrentUser(null)
     toast.success('Đã đăng xuất')

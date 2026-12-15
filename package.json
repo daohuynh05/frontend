@@ -33,6 +33,7 @@
     "react-router-dom": "^7.9.3",
     "react-toastify": "^11.0.5",
     "redux-persist": "^6.0.0",
+    "socket.io-client": "^4.8.4",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
     "typeit": "^8.8.7",

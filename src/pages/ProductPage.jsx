@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -20,10 +20,25 @@ export default function ProductPage() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const product = useMemo(
-    () => MARKETPLACE_PRODUCTS.find((p) => String(p.id) === String(id)) || MARKETPLACE_PRODUCTS[0],
-    [id]
+  const [product, setProduct] = useState(
+    () =>
+      MARKETPLACE_PRODUCTS.find((p) => String(p.id) === String(id)) ||
+      MARKETPLACE_PRODUCTS[0]
   )
+
+  useEffect(() => {
+    let mounted = true
+    remarketApi.getListingDetails(id).then(({ data }) => {
+      if (mounted && data) {
+        setProduct(data)
+        setActiveImage(data.gallery?.[0] || data.image)
+        setOfferPrice(String(data.price))
+      }
+    })
+    return () => {
+      mounted = false
+    }
+  }, [id])
 
   const gallery = product.gallery?.length ? product.gallery : [product.image]
   const [activeImage, setActiveImage] = useState(gallery[0])
@@ -213,7 +228,7 @@ export default function ProductPage() {
                     Gửi yêu cầu mua / Trả giá
                   </button>
                   <Link
-                    to="/messages"
+                    to={`/messages?with=${product.seller.id}&listing=${product.id}`}
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#EAECEF] bg-white py-3 text-sm font-semibold text-[#111111] transition-colors hover:bg-[#F8F9FA]"
                   >
                     <MessageSquare className="h-4 w-4" strokeWidth={1.75} />
