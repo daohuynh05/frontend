@@ -1,7 +1,7 @@
-import React from 'react'
+﻿import React from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, MapPin } from 'lucide-react'
-import { formatVND } from '../../data/marketplaceData'
+import { formatVND } from '../../Data/marketplaceData'
 
 export default function ProductCard({ product, isFavorite = false, onToggleFavorite }) {
   return (

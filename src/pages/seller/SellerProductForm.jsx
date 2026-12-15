@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Upload, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { remarketApi } from '../../services/remarketApi'
-import { CATEGORIES, PROVINCES } from '../../data/marketplaceData'
+import { CATEGORIES, PROVINCES } from '../../Data/marketplaceData'
 
 const PRESET_IMAGES = [
   '/iphone.png',

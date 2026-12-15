@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+﻿import React, { useEffect, useMemo, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Search, SlidersHorizontal, MapPin, RotateCcw, Store } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
@@ -6,7 +6,7 @@ import {
   CATEGORIES,
   MARKETPLACE_PRODUCTS,
   PROVINCES,
-} from '../data/marketplaceData'
+} from '../Data/marketplaceData'
 import { remarketApi } from '../services/remarketApi'
 
 export default function MarketplacePage() {

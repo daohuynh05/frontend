@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Send, Search, MessageSquare, CheckCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { remarketApi } from '../services/remarketApi'
 import { getSocket } from '../services/socketClient'
-import { formatVND } from '../data/marketplaceData'
+import { formatVND } from '../Data/marketplaceData'
 
 const SELLER_QUICK_REPLIES = [
   'Sản phẩm vẫn còn bạn nhé.',

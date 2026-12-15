@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import ProductCard from '../components/ui/ProductCard'
-import { MARKETPLACE_PRODUCTS, formatVND } from '../data/marketplaceData'
+import { MARKETPLACE_PRODUCTS, formatVND } from '../Data/marketplaceData'
 import { remarketApi } from '../services/remarketApi'
 
 export default function ProductPage() {

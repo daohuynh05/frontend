@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { remarketApi } from '../../services/remarketApi'
-import { PROVINCES } from '../../data/marketplaceData'
+import { PROVINCES } from '../../Data/marketplaceData'
 
 export default function SellerSettings() {
   const [settings, setSettings] = useState({

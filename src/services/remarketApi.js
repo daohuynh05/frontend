@@ -1,5 +1,5 @@
-import { apiClient } from './apiClient'
-import { MARKETPLACE_PRODUCTS } from '../data/marketplaceData'
+﻿import { apiClient } from './apiClient'
+import { MARKETPLACE_PRODUCTS } from '../Data/marketplaceData'
 
 export const mapBackendStatusToUi = (status) => {
   const map = {

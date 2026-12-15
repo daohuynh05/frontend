@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   TrendingUp,
@@ -9,7 +9,7 @@ import {
   Eye,
 } from 'lucide-react'
 import { remarketApi } from '../../services/remarketApi'
-import { formatVND } from '../../data/marketplaceData'
+import { formatVND } from '../../Data/marketplaceData'
 
 export default function SellerDashboard() {
   const [chartMetric, setChartMetric] = useState('revenue')

@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+﻿import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, ArrowRight } from 'lucide-react'
 import ProductCard from '../components/ui/ProductCard'
-import { MARKETPLACE_PRODUCTS } from '../data/marketplaceData'
+import { MARKETPLACE_PRODUCTS } from '../Data/marketplaceData'
 
 export default function FavouritesPage() {
   const [favoriteIds, setFavoriteIds] = useState(() => {

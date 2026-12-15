@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+﻿import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -29,7 +29,7 @@ import {
   MARKETPLACE_PRODUCTS,
   HERO_CAROUSEL_ITEMS,
   COMMUNITY_REVIEWS,
-} from '../data/marketplaceData'
+} from '../Data/marketplaceData'
 
 const CATEGORY_ICONS = {
   'dien-thoai': Smartphone,
