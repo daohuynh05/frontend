@@ -1,7 +1,60 @@
-
 @import "tailwindcss";
-@plugin "daisyui";
 
-:root {
-   --app-primary: #ffba00;
+@theme {
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-brand: #F06428;
+  --color-brand-hover: #DC5218;
+  --color-brand-tint: #FFF4EE;
+  --color-ink: #111111;
+  --color-muted: #6B7280;
+  --color-surface: #F8F9FA;
+  --color-line: #EAECEF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: #111111;
+    background-color: #FFFFFF;
+  }
+
+  body {
+    margin: 0;
+    background-color: #FFFFFF;
+    color: #111111;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #F06428;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft minimalist elevation used sparingly on elevated cards */
+.card-elevated {
+  box-shadow: 0 4px 20px rgba(17, 17, 17, 0.04);
+}
+
+/* Native dialog backdrop & scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(17, 17, 17, 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
